@@ -305,91 +305,229 @@
             font-size: 1rem;
         }
 
-        /* ===== ВЗРЫВ ===== */
-        .explosion-flash {
+        /* ============ ВЗРЫВ (ретро) ============ */
+
+        .retro-flash {
             position: fixed;
             inset: 0;
             z-index: 9998;
             pointer-events: none;
             background: radial-gradient(circle at center,
-                rgba(255,255,255,1) 0%,
-                rgba(255,255,200,0.95) 10%,
-                rgba(255,200,0,0.8) 25%,
-                rgba(255,100,0,0.5) 45%,
-                rgba(255,50,0,0.2) 65%,
-                transparent 85%);
-            animation: explosionFlashAnim 1s ease-out forwards;
+                rgba(255, 255, 255, 1) 0%,
+                rgba(255, 0, 255, 0.9) 18%,
+                rgba(188, 19, 254, 0.7) 35%,
+                rgba(0, 255, 255, 0.4) 55%,
+                rgba(255, 255, 0, 0.2) 75%,
+                transparent 100%);
+            animation: retroFlashAnim 0.8s ease-out forwards;
         }
 
-        @keyframes explosionFlashAnim {
-            0%   { opacity: 0; transform: scale(0.5); }
-            15%  { opacity: 1; transform: scale(1); }
-            100% { opacity: 0; transform: scale(1.8); }
+        @keyframes retroFlashAnim {
+            0%   { opacity: 0; transform: scale(0.3); }
+            20%  { opacity: 1; transform: scale(1); }
+            100% { opacity: 0; transform: scale(2); }
         }
 
-        .explosion-particle {
+        .retro-pixel {
+            position: fixed;
+            z-index: 9999;
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            animation: retroPixelAnim 1.6s cubic-bezier(0.15, 0.6, 0.4, 1) forwards;
+        }
+
+        @keyframes retroPixelAnim {
+            0% {
+                transform: translate(-50%, -50%) rotate(0deg) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) rotate(var(--rot)) scale(0.2);
+                opacity: 0;
+            }
+        }
+
+        .retro-circle {
             position: fixed;
             border-radius: 50%;
             z-index: 9999;
             pointer-events: none;
             transform: translate(-50%, -50%);
-            animation: explosionParticleAnim 1.4s cubic-bezier(0.15, 0.6, 0.4, 1) forwards;
+            animation: retroCircleAnim 1.4s cubic-bezier(0.15, 0.6, 0.4, 1) forwards;
         }
 
-        @keyframes explosionParticleAnim {
-            0% {
-                transform: translate(-50%, -50%) scale(1);
-                opacity: 1;
-            }
-            100% {
-                transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(0.2);
-                opacity: 0;
-            }
+        @keyframes retroCircleAnim {
+            0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+            100% { transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(0.2); opacity: 0; }
         }
 
-        .explosion-ring {
+        .retro-ring {
             position: fixed;
             width: 30px;
             height: 30px;
-            border: 4px solid #fff;
             border-radius: 50%;
             transform: translate(-50%, -50%);
             z-index: 9997;
             pointer-events: none;
-            box-shadow: 0 0 30px #ffaa00, inset 0 0 20px #ffaa00;
-            animation: explosionRingAnim 1.1s ease-out forwards;
+            animation: retroRingAnim 1.3s ease-out forwards;
         }
 
-        @keyframes explosionRingAnim {
-            0% {
-                width: 30px;
-                height: 30px;
-                opacity: 1;
-                border-width: 4px;
-            }
-            100% {
-                width: 140vw;
-                height: 140vw;
-                opacity: 0;
-                border-width: 1px;
-            }
+        @keyframes retroRingAnim {
+            0% { width: 30px; height: 30px; opacity: 1; border-width: 5px; }
+            100% { width: 150vw; height: 150vw; opacity: 0; border-width: 1px; }
         }
 
+        .boom-text {
+            position: fixed;
+            left: 50%;
+            top: 50%;
+            z-index: 10001;
+            pointer-events: none;
+            font-family: "Courier New", Courier, monospace;
+            font-weight: bold;
+            font-size: clamp(60px, 14vw, 180px);
+            color: #ffffff;
+            text-shadow: 
+                4px 4px 0 #ff00ff,
+                -4px -4px 0 #00ffff,
+                4px -4px 0 #ffff00,
+                -4px 4px 0 #bc13fe,
+                0 0 20px #ff00ff,
+                0 0 45px #00ffff,
+                0 0 90px #ff00ff;
+            letter-spacing: 12px;
+            white-space: nowrap;
+            animation: boomAnim 1.6s cubic-bezier(0.15, 0.85, 0.3, 1) forwards;
+        }
+
+        @keyframes boomAnim {
+            0%   { transform: translate(-50%, -50%) scale(0) rotate(-25deg); opacity: 0; }
+            15%  { transform: translate(-50%, -50%) scale(1.4) rotate(6deg); opacity: 1; }
+            30%  { transform: translate(-50%, -50%) scale(0.95) rotate(-3deg); }
+            50%  { transform: translate(-50%, -50%) scale(1.1) rotate(2deg); }
+            75%  { transform: translate(-50%, -50%) scale(1) rotate(-1deg); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(1.3) rotate(0deg); opacity: 0; }
+        }
+
+        .glitch-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 10002;
+            pointer-events: none;
+            background: 
+                repeating-linear-gradient(
+                    0deg,
+                    transparent 0px, transparent 3px,
+                    rgba(255, 0, 255, 0.15) 3px, rgba(255, 0, 255, 0.15) 4px
+                ),
+                linear-gradient(
+                    90deg,
+                    rgba(255, 0, 0, 0.15) 0%,
+                    transparent 20%,
+                    transparent 80%,
+                    rgba(0, 255, 255, 0.15) 100%
+                );
+            animation: glitchOverlayAnim 0.7s steps(10) forwards;
+        }
+
+        @keyframes glitchOverlayAnim {
+            0%, 100% { opacity: 0; transform: translateX(0); }
+            10% { opacity: 0.9; transform: translateX(-15px); }
+            20% { opacity: 0.6; transform: translateX(12px); }
+            30% { opacity: 0.85; transform: translateX(-8px); }
+            40% { opacity: 0.5; transform: translateX(6px); }
+            50% { opacity: 0.9; transform: translateX(-10px); }
+            60% { opacity: 0.4; transform: translateX(8px); }
+            70% { opacity: 0.7; transform: translateX(-5px); }
+            80% { opacity: 0.3; transform: translateX(3px); }
+        }
+
+        .scanlines-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            pointer-events: none;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.12) 0px,
+                rgba(0, 0, 0, 0.12) 1px,
+                transparent 1px,
+                transparent 3px
+            );
+            animation: scanlinesAnim 2s ease-out forwards;
+        }
+
+        @keyframes scanlinesAnim {
+            0% { opacity: 0; }
+            10% { opacity: 1; }
+            85% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+
+        .bsod {
+            position: fixed;
+            inset: 0;
+            z-index: 10005;
+            background: #0000aa;
+            color: #ffffff;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 15px;
+            line-height: 1.6;
+            padding: 60px 80px;
+            animation: bsodAnim 6.5s ease-out forwards;
+            overflow: hidden;
+        }
+
+        .bsod-title {
+            background: #aaaaaa;
+            color: #0000aa;
+            display: inline-block;
+            padding: 1px 8px;
+            margin-bottom: 20px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .bsod-center {
+            text-align: center;
+            margin-top: 40px;
+            color: #ffffff;
+        }
+
+        .bsod-blink {
+            animation: bsodBlink 0.8s steps(2) infinite;
+        }
+
+        @keyframes bsodBlink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        @keyframes bsodAnim {
+            0%   { opacity: 0; }
+            3%   { opacity: 1; }
+            92%  { opacity: 1; }
+            100% { opacity: 0; }
+        }
+
+        /* Тряска контейнера + поворот */
         .container.explode-shake {
-            animation: explodeShakeAnim 0.7s ease-in-out;
+            animation: explodeShakeAnim 0.9s cubic-bezier(.36,.07,.19,.97);
         }
 
         @keyframes explodeShakeAnim {
             0%, 100% { transform: translate(0, 0) rotate(0); }
-            10% { transform: translate(-20px, 10px) rotate(-0.5deg); }
-            20% { transform: translate(18px, -14px) rotate(0.5deg); }
-            30% { transform: translate(-14px, -10px) rotate(-0.3deg); }
-            40% { transform: translate(20px, 8px) rotate(0.3deg); }
-            50% { transform: translate(-15px, 12px) rotate(-0.4deg); }
-            60% { transform: translate(12px, -8px) rotate(0.4deg); }
-            70% { transform: translate(-8px, 6px) rotate(-0.2deg); }
-            80% { transform: translate(5px, -4px) rotate(0.2deg); }
-            90% { transform: translate(-3px, 2px) rotate(0); }
+            5%  { transform: translate(-25px, 12px) rotate(-0.8deg); }
+            10% { transform: translate(22px, -18px) rotate(0.8deg); }
+            15% { transform: translate(-18px, -14px) rotate(-0.6deg); }
+            20% { transform: translate(26px, 10px) rotate(0.7deg); }
+            25% { transform: translate(-20px, 16px) rotate(-0.7deg); }
+            30% { transform: translate(16px, -12px) rotate(0.6deg); }
+            35% { transform: translate(-14px, 10px) rotate(-0.4deg); }
+            40% { transform: translate(12px, -8px) rotate(0.5deg); }
+            50% { transform: translate(-8px, 6px) rotate(-0.3deg); }
+            60% { transform: translate(5px, -4px) rotate(0.2deg); }
+            75% { transform: translate(-3px, 2px) rotate(-0.1deg); }
         }
     </style>
 </head>
@@ -466,7 +604,6 @@
         const termInput = document.getElementById('term-input');
         const termBody = document.getElementById('term-body');
 
-        // Флаг ожидания подтверждения взрыва
         let pendingSecretConfirm = false;
 
         const archLogo = `███╗░░██╗██╗██╗░░██╗███████╗██████╗░░░░░░░███████╗██╗░░██╗███████╗
@@ -519,10 +656,8 @@
                 inputLine.innerHTML = `<span class="term-prompt">[nixer@arch ~]$</span> ${cmd}`;
                 termBody.appendChild(inputLine);
 
-                // === ПОДТВЕРЖДЕНИЕ ВЗРЫВА ===
                 if (pendingSecretConfirm) {
                     if (cmd === '') {
-                        // Пустой Enter — продолжаем ждать
                         termBody.scrollTop = termBody.scrollHeight;
                         return;
                     }
@@ -545,7 +680,6 @@
                     return;
                 }
 
-                // === ОБЫЧНЫЕ КОМАНДЫ ===
                 if (cmd === 'clear') {
                     termBody.innerHTML = '';
                 } else if (cmd === 'links') {
@@ -576,7 +710,7 @@
             const term = document.getElementById('terminal');
             const isHidden = term.style.display === 'none' || term.style.display === '';
             term.style.display = isHidden ? 'block' : 'none';
-            pendingSecretConfirm = false; // сбрасываем ожидание при закрытии
+            pendingSecretConfirm = false;
             if(isHidden) {
                 termBody.innerHTML = '';
                 typeText(archLogo, 2, true);
@@ -591,58 +725,131 @@
             if(isHidden) container.scrollIntoView({ behavior: 'smooth' });
         }
 
-        // --- ВЗРЫВ ---
+        // ============ ВЗРЫВ ============
+        let explosionForce = null;
+
         function triggerExplosion() {
-            const container = document.querySelector('.container');
-            container.classList.add('explode-shake');
-
-            const flash = document.createElement('div');
-            flash.className = 'explosion-flash';
-            document.body.appendChild(flash);
-
             const cx = window.innerWidth / 2;
             const cy = window.innerHeight / 2;
-            const colors = ['#ffffff', '#ffff88', '#ffcc00', '#ff8800', '#ff4400', '#ff0000'];
-            const particleCount = 120;
 
-            for (let i = 0; i < particleCount; i++) {
+            explosionForce = {
+                x: cx,
+                y: cy,
+                startTime: performance.now()
+            };
+
+            const container = document.querySelector('.container');
+            container.classList.add('explode-shake');
+            setTimeout(() => container.classList.remove('explode-shake'), 1000);
+
+            const flash = document.createElement('div');
+            flash.className = 'retro-flash';
+            document.body.appendChild(flash);
+            setTimeout(() => flash.remove(), 900);
+
+            const boom = document.createElement('div');
+            boom.className = 'boom-text';
+            boom.textContent = 'BOOM';
+            document.body.appendChild(boom);
+            setTimeout(() => boom.remove(), 1700);
+
+            const glitch = document.createElement('div');
+            glitch.className = 'glitch-overlay';
+            document.body.appendChild(glitch);
+            setTimeout(() => glitch.remove(), 800);
+
+            const scan = document.createElement('div');
+            scan.className = 'scanlines-overlay';
+            document.body.appendChild(scan);
+            setTimeout(() => scan.remove(), 2100);
+
+            const retroColors = ['#ff00ff', '#bc13fe', '#00ffff', '#ffffff', '#ffff00', '#ff0080', '#00ff88'];
+            const pixelCount = 90;
+            const circleCount = 90;
+
+            for (let i = 0; i < pixelCount; i++) {
                 const p = document.createElement('div');
-                p.className = 'explosion-particle';
-                const angle = (Math.PI * 2 * i) / particleCount + Math.random() * 0.4;
-                const distance = 250 + Math.random() * 600;
-                const size = 4 + Math.random() * 14;
-                const color = colors[Math.floor(Math.random() * colors.length)];
+                p.className = 'retro-pixel';
+                const angle = (Math.PI * 2 * i) / pixelCount + Math.random() * 0.5;
+                const distance = 200 + Math.random() * 700;
+                const size = 6 + Math.random() * 16;
+                const color = retroColors[Math.floor(Math.random() * retroColors.length)];
                 p.style.left = cx + 'px';
                 p.style.top = cy + 'px';
                 p.style.width = size + 'px';
                 p.style.height = size + 'px';
                 p.style.background = color;
-                p.style.color = color;
-                p.style.boxShadow = '0 0 12px ' + color;
+                p.style.boxShadow = '0 0 12px ' + color + ', 0 0 24px ' + color;
+                p.style.setProperty('--tx', Math.cos(angle) * distance + 'px');
+                p.style.setProperty('--ty', Math.sin(angle) * distance + 'px');
+                p.style.setProperty('--rot', (Math.random() * 720 - 360) + 'deg');
+                p.style.animationDelay = (Math.random() * 0.12) + 's';
+                document.body.appendChild(p);
+                setTimeout(() => p.remove(), 1900);
+            }
+
+            for (let i = 0; i < circleCount; i++) {
+                const p = document.createElement('div');
+                p.className = 'retro-circle';
+                const angle = Math.random() * Math.PI * 2;
+                const distance = 150 + Math.random() * 800;
+                const size = 3 + Math.random() * 12;
+                const color = retroColors[Math.floor(Math.random() * retroColors.length)];
+                p.style.left = cx + 'px';
+                p.style.top = cy + 'px';
+                p.style.width = size + 'px';
+                p.style.height = size + 'px';
+                p.style.background = color;
+                p.style.boxShadow = '0 0 10px ' + color + ', 0 0 20px ' + color;
                 p.style.setProperty('--tx', Math.cos(angle) * distance + 'px');
                 p.style.setProperty('--ty', Math.sin(angle) * distance + 'px');
                 p.style.animationDelay = (Math.random() * 0.15) + 's';
                 document.body.appendChild(p);
-                setTimeout(() => p.remove(), 1800);
+                setTimeout(() => p.remove(), 1700);
             }
 
-            for (let i = 0; i < 3; i++) {
+            const ringColors = [
+                { color: '#ffffff', delay: 0 },
+                { color: '#ff00ff', delay: 0.1 },
+                { color: '#00ffff', delay: 0.2 },
+                { color: '#ffff00', delay: 0.3 }
+            ];
+            ringColors.forEach(({ color, delay }) => {
                 const ring = document.createElement('div');
-                ring.className = 'explosion-ring';
+                ring.className = 'retro-ring';
                 ring.style.left = cx + 'px';
                 ring.style.top = cy + 'px';
-                ring.style.animationDelay = (i * 0.12) + 's';
+                ring.style.border = '5px solid ' + color;
+                ring.style.boxShadow = '0 0 40px ' + color + ', inset 0 0 30px ' + color;
+                ring.style.animationDelay = delay + 's';
                 document.body.appendChild(ring);
-                setTimeout(() => ring.remove(), 1800);
-            }
+                setTimeout(() => ring.remove(), 1800 + delay * 1000);
+            });
 
-            setTimeout(() => {
-                flash.remove();
-                container.classList.remove('explode-shake');
-            }, 1600);
+            setTimeout(showBSOD, 500);
         }
 
-        // --- СНЕЖИНКИ НА ФОНЕ ---
+        function showBSOD() {
+            const bsod = document.createElement('div');
+            bsod.className = 'bsod';
+            bsod.innerHTML = `
+                <div class="bsod-title">NIXER_ARCH</div>
+                <div>A fatal exception 0E has occurred at 0028:C0011E36 in VXD VMM(01) + 00010E36. The current application will be terminated.</div>
+                <br>
+                <div>*  Press any key to terminate the current application.</div>
+                <div>*  Press CTRL+ALT+DEL again to restart your computer. You will lose any unsaved information in all applications.</div>
+                <div class="bsod-center">
+                    <br><br>
+                    <span class="bsod-blink">_</span>
+                    <br><br>
+                    System failure. Recovering...
+                </div>
+            `;
+            document.body.appendChild(bsod);
+            setTimeout(() => bsod.remove(), 6500);
+        }
+
+        // --- СНЕЖИНКИ НА ФОНЕ (с реакцией на взрыв) ---
         const canvas = document.getElementById('canvas-bg');
         const ctx = canvas.getContext('2d');
         let snowflakes = [];
@@ -676,7 +883,24 @@
                 ctx.save();
                 ctx.translate(this.x, this.y);
                 ctx.rotate(this.angle);
-                ctx.strokeStyle = `rgba(255, 255, 255, ${this.opacity})`;
+
+                let color;
+                if (explosionForce) {
+                    const elapsed = performance.now() - explosionForce.startTime;
+                    if (elapsed < 1200) {
+                        const neon = ['#ff00ff', '#00ffff', '#ffffff', '#ffff00'];
+                        const idx = Math.floor((this.x * 0.1 + this.y * 0.1) % neon.length);
+                        color = neon[Math.abs(idx)];
+                        ctx.shadowBlur = 14;
+                        ctx.shadowColor = color;
+                    } else {
+                        color = `rgba(255, 255, 255, ${this.opacity})`;
+                    }
+                } else {
+                    color = `rgba(255, 255, 255, ${this.opacity})`;
+                }
+
+                ctx.strokeStyle = color;
                 ctx.lineWidth = 1;
                 ctx.beginPath();
                 for (let i = 0; i < 6; i++) {
@@ -720,6 +944,35 @@
 
         function animate() {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            if (explosionForce) {
+                const elapsed = performance.now() - explosionForce.startTime;
+
+                if (elapsed < 600) {
+                    const alpha = Math.max(0, (1 - elapsed / 600) * 0.7);
+                    ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                }
+
+                const pushIntensity = Math.max(0, 1 - elapsed / 1500);
+                if (pushIntensity > 0) {
+                    snowflakes.forEach(s => {
+                        const dx = s.x - explosionForce.x;
+                        const dy = s.y - explosionForce.y;
+                        const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+                        const force = (1 - Math.min(dist / 700, 1)) * pushIntensity;
+                        const push = force * 28;
+                        s.x += (dx / dist) * push * 0.35;
+                        s.y += (dy / dist) * push * 0.35;
+                        s.speedY += (dy / dist) * push * 0.01;
+                        s.speedX += (dx / dist) * push * 0.01;
+                        s.spin += (Math.random() - 0.5) * 0.08 * pushIntensity;
+                    });
+                }
+
+                if (elapsed > 2200) explosionForce = null;
+            }
+
             snowflakes.forEach(s => { s.update(); s.draw(); });
             requestAnimationFrame(animate);
         }
