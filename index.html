@@ -595,6 +595,12 @@
                     <a href="https://t.me/Nixer_Exe" target="_blank" class="links-term-row">
                         <span class="link-prompt">[nixer@arch ~]$</span> <span class="link-cmd">open telegram</span> <span class="link-arrow">→</span> <span class="link-url">t.me/Nixer_Exe</span>
                     </a>
+                    <a href="https://github.com/GevonLight" target="_blank" class="links-term-row">
+                        <span class="link-prompt">[nixer@arch ~]$</span> <span class="link-cmd">open github</span> <span class="link-arrow">→</span> <span class="link-url">github.com/GevonLight</span>
+                    </a>
+                    <a href="https://steamcommunity.com/profiles/76561198767259135/" target="_blank" class="links-term-row">
+                        <span class="link-prompt">[nixer@arch ~]$</span> <span class="link-cmd">open steam</span> <span class="link-arrow">→</span> <span class="link-url">steamcommunity.com/profiles/76561198767259135</span>
+                    </a>
                 </div>
             </div>
         </div>
@@ -614,7 +620,7 @@
 ╚═╝░░╚══╝╚═╝╚═╝░░╚═╝╚══════╝╚═╝░░╚═╝░░░░░░╚══════╝╚═╝░░╚═╝╚══════╝`;
 
         const commands = {
-            'help': '- about: О проекте\n- status: Состояние системы\n- clear: Очистить экран\n- links: Показать ресурсы\n- exit: Закрыть консоль\n- youtube: Ссылка на YouTube\n- vk: Ссылка на VK\n- tg: Ссылка на Telegram\n- github: Открыть GitHub',
+            'help': '- about: О проекте\n- status: Состояние системы\n- clear: Очистить экран\n- links: Показать ресурсы\n- exit: Закрыть консоль',
             'about': 'Nixer_Exe Forum — цифровой архив. Работает на базе Arch Linux (симуляция).',
             'status': 'OS: Arch Linux x86_64\nKernel: 6.7.1-arch1-1\nUptime: ****\nStatus: Online',
             'links': 'Перенаправляю к ресурсам...',
@@ -646,6 +652,36 @@
             }
         }
 
+        // ===== FULLSCREEN API =====
+        function enterFullscreen() {
+            const el = document.documentElement;
+            try {
+                if (el.requestFullscreen) {
+                    return el.requestFullscreen();
+                } else if (el.webkitRequestFullscreen) {
+                    return el.webkitRequestFullscreen();
+                } else if (el.msRequestFullscreen) {
+                    return el.msRequestFullscreen();
+                }
+            } catch (e) {
+                console.warn('Fullscreen недоступен:', e);
+            }
+        }
+
+        function exitFullscreen() {
+            try {
+                if (document.exitFullscreen && document.fullscreenElement) {
+                    return document.exitFullscreen();
+                } else if (document.webkitExitFullscreen && document.webkitFullscreenElement) {
+                    return document.webkitExitFullscreen();
+                } else if (document.msExitFullscreen && document.msFullscreenElement) {
+                    return document.msExitFullscreen();
+                }
+            } catch (e) {
+                console.warn('Выход из fullscreen не удался:', e);
+            }
+        }
+
         termInput.addEventListener('keydown', async (e) => {
             if (e.key === 'Enter') {
                 const cmd = termInput.value.toLowerCase().trim();
@@ -664,6 +700,8 @@
                     pendingSecretConfirm = false;
 
                     if (cmd === 'y' || cmd === 'yes' || cmd === 'да' || cmd === 'д') {
+                        enterFullscreen();
+
                         await typeText('Инициализация взрыва...', 15);
                         await new Promise(r => setTimeout(r, 400));
                         await typeText('3...', 30);
@@ -694,6 +732,9 @@
                     await typeText('⚠ WARNING: Unauthorized access detected...');
                     await typeText('Вы уверены, что хотите запустить взрыв? (y/n)');
                     pendingSecretConfirm = true;
+                } else if (cmd === 'snow') {
+                    snowEnabled = !snowEnabled;
+                    await typeText(snowEnabled ? 'Снег включён ❄' : 'Снег выключен.');
                 } else if (cmd === 'exit') {
                     await typeText(commands['exit']);
                     setTimeout(toggleTerminal, 1000);
@@ -846,13 +887,17 @@
                 </div>
             `;
             document.body.appendChild(bsod);
-            setTimeout(() => bsod.remove(), 6500);
+            setTimeout(() => {
+                bsod.remove();
+                exitFullscreen();
+            }, 6500);
         }
 
         // --- СНЕЖИНКИ НА ФОНЕ (с реакцией на взрыв) ---
         const canvas = document.getElementById('canvas-bg');
         const ctx = canvas.getContext('2d');
         let snowflakes = [];
+        let snowEnabled = true;
 
         function initCanvas() {
             canvas.width = window.innerWidth;
@@ -944,6 +989,11 @@
 
         function animate() {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            if (!snowEnabled) {
+                requestAnimationFrame(animate);
+                return;
+            }
 
             if (explosionForce) {
                 const elapsed = performance.now() - explosionForce.startTime;
