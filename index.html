@@ -466,6 +466,9 @@
         const termInput = document.getElementById('term-input');
         const termBody = document.getElementById('term-body');
 
+        // Флаг ожидания подтверждения взрыва
+        let pendingSecretConfirm = false;
+
         const archLogo = `███╗░░██╗██╗██╗░░██╗███████╗██████╗░░░░░░░███████╗██╗░░██╗███████╗
 ████╗░██║██║╚██╗██╔╝██╔════╝██╔══██╗░░░░░░██╔════╝╚██╗██╔╝██╔════╝
 ██╔██╗██║██║░╚███╔╝░█████╗░░██████╔╝█████╗█████╗░░░╚███╔╝░█████╗░░
@@ -516,6 +519,33 @@
                 inputLine.innerHTML = `<span class="term-prompt">[nixer@arch ~]$</span> ${cmd}`;
                 termBody.appendChild(inputLine);
 
+                // === ПОДТВЕРЖДЕНИЕ ВЗРЫВА ===
+                if (pendingSecretConfirm) {
+                    if (cmd === '') {
+                        // Пустой Enter — продолжаем ждать
+                        termBody.scrollTop = termBody.scrollHeight;
+                        return;
+                    }
+                    pendingSecretConfirm = false;
+
+                    if (cmd === 'y' || cmd === 'yes' || cmd === 'да' || cmd === 'д') {
+                        await typeText('Инициализация взрыва...', 15);
+                        await new Promise(r => setTimeout(r, 400));
+                        await typeText('3...', 30);
+                        await new Promise(r => setTimeout(r, 1000));
+                        await typeText('2...', 30);
+                        await new Promise(r => setTimeout(r, 1000));
+                        await typeText('1!', 30);
+                        await new Promise(r => setTimeout(r, 400));
+                        triggerExplosion();
+                    } else {
+                        await typeText('Взрыв отменён.');
+                    }
+                    termBody.scrollTop = termBody.scrollHeight;
+                    return;
+                }
+
+                // === ОБЫЧНЫЕ КОМАНДЫ ===
                 if (cmd === 'clear') {
                     termBody.innerHTML = '';
                 } else if (cmd === 'links') {
@@ -528,8 +558,8 @@
                     }, 1500);
                 } else if (cmd === 'secret') {
                     await typeText('⚠ WARNING: Unauthorized access detected...');
-                    setTimeout(triggerExplosion, 600);
-                    await typeText('SYSTEM BREACH IN 3... 2... 1...');
+                    await typeText('Вы уверены, что хотите запустить взрыв? (y/n)');
+                    pendingSecretConfirm = true;
                 } else if (cmd === 'exit') {
                     await typeText(commands['exit']);
                     setTimeout(toggleTerminal, 1000);
@@ -546,6 +576,7 @@
             const term = document.getElementById('terminal');
             const isHidden = term.style.display === 'none' || term.style.display === '';
             term.style.display = isHidden ? 'block' : 'none';
+            pendingSecretConfirm = false; // сбрасываем ожидание при закрытии
             if(isHidden) {
                 termBody.innerHTML = '';
                 typeText(archLogo, 2, true);
