@@ -280,15 +280,48 @@
             padding: 6px;
             display: flex;
             flex-direction: column;
+            justify-content: space-between; /* Прижимает нижнюю строку к низу */
             color: #00ff00;
             font-family: 'Courier New', Courier, monospace;
             text-shadow: 0 0 5px rgba(0, 255, 0, 0.5);
-            height: 48px;
+            height: 52px; /* Чуть увеличили высоту для комфорта */
             overflow: hidden;
         }
-        .lcd-track { font-size: 0.85rem; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .lcd-artist { font-size: 0.7rem; color: #00aa00; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .lcd-time { font-size: 0.65rem; color: #008800; text-align: right; margin-top: auto; }
+        .lcd-track { 
+            font-size: 0.85rem; 
+            font-weight: bold; 
+            white-space: nowrap; 
+            overflow: hidden; 
+            text-overflow: ellipsis; 
+            width: 100%;
+        }
+        
+        /* Обертка для артиста и таймера */
+        .lcd-bottom-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            width: 100%;
+            overflow: hidden;
+        }
+        
+        .lcd-artist { 
+            font-size: 0.7rem; 
+            color: #00aa00; 
+            white-space: nowrap; 
+            overflow: hidden; 
+            text-overflow: ellipsis; 
+            flex: 1; /* Занимает все свободное место */
+            margin-right: 8px; /* Отступ от таймера */
+        }
+        
+        .lcd-time { 
+            font-size: 0.65rem; 
+            color: #008800; 
+            white-space: nowrap;
+            flex-shrink: 0; /* Запрещает таймеру сжиматься */
+        }
+        
         .player-controls { display: flex; justify-content: space-between; align-items: center; gap: 5px; }
         .control-btn {
             background: var(--panel-bg); border: 2px solid;
@@ -480,10 +513,13 @@
             <button class="control-btn" style="width: 20px; height: 20px; font-size: 0.7rem; padding: 0;" onclick="togglePlaylist()">≡</button>
         </div>
         
+        <!-- ИЗМЕНЕННЫЙ ЖК-ЭКРАН -->
         <div class="player-display inset">
             <div class="lcd-track" id="track-name">Загрузка...</div>
-            <div class="lcd-artist" id="track-artist">Исполнитель</div>
-            <div class="lcd-time" id="current-time">0:00 / 0:00</div>
+            <div class="lcd-bottom-row">
+                <div class="lcd-artist" id="track-artist">Исполнитель</div>
+                <div class="lcd-time" id="current-time">0:00 / 0:00</div>
+            </div>
         </div>
 
         <div class="player-controls">
@@ -592,8 +628,6 @@
             { file: "./dabbackwood - новый мерин.mp3", name: "новый мерин", artist: "dabbackwood" },
             { file: "./ЗоХа - Мечта.mp3", name: "Мечта", artist: "ЗоХа" },
             { file: "./Хочу домой - 78.mp3", name: "78", artist: "Хочу домой" },
-            
-            // НОВЫЕ 7 ТРЕКОВ
             { file: "./пивзавод2077 - налей в кружку пивко.mp3", name: "налей в кружку пивко", artist: "пивзавод2077" },
             { file: "./MORGENSHTERN - РЕТРО РЕЙВ.mp3", name: "РЕТРО РЕЙВ", artist: "MORGENSHTERN" },
             { file: "./kawaiianimegirlll1337 - ня кавай (___).mp3", name: "ня кавай (___)", artist: "kawaiianimegirlll1337" },
