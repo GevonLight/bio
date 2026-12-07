@@ -143,13 +143,38 @@
             background: linear-gradient(to right, #fff, #eee, #fff);
             border-radius: 4px;
         }
-        /* Увеличенный бант для огромного подарка */
         .falling-present.golden .bow {
             width: 36px; 
             height: 36px; 
             top: -15px;
             background: radial-gradient(circle at 30% 30%, #fff, #ddd);
             box-shadow: 0 0 15px #fff, 0 0 30px #ffd700;
+        }
+
+        /* ===== КНОПКА КЛИКЕРА ===== */
+        .clicker-btn {
+            background: #333;
+            color: var(--arch-blue);
+            border: 2px solid var(--arch-blue);
+            padding: 10px 20px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: all 0.2s ease;
+            border-radius: 4px;
+            box-shadow: 0 0 10px rgba(23, 147, 209, 0.3);
+        }
+        
+        .clicker-btn:hover {
+            background: var(--arch-blue);
+            color: #fff;
+            box-shadow: 0 0 20px var(--arch-blue);
+        }
+        
+        .clicker-btn:active {
+            transform: scale(0.95);
         }
 
         /* ===== ИСПРАВЛЕННАЯ ГИРЛЯНДА ===== */
@@ -928,7 +953,43 @@
 
         let pendingSecretConfirm = false;
 
-        // ===== ЛОГИКА САНТЫ И ПОДАРКОВ =====
+        // ===== УНИВЕРСАЛЬНАЯ ФУНКЦИЯ СОЗДАНИЯ ПОДАРКА =====
+        function createGift(x, y, goldenChance = 0.02) {
+            const p = document.createElement('div');
+            p.className = 'falling-present';
+            
+            const isGolden = Math.random() < goldenChance;
+            const size = isGolden ? 80 + Math.random() * 40 : 15 + Math.random() * 15; 
+            const colors = ['#ff3333', '#33ff33', '#3333ff', '#ffcc00', '#ff00ff', '#00ffff', '#ffffff'];
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            
+            const tx = (Math.random() - 0.5) * 150;
+            const rot = (Math.random() - 0.5) * 360;
+            
+            p.style.left = x + 'px';
+            p.style.top = y + 'px';
+            p.style.width = size + 'px';
+            p.style.height = size + 'px';
+            p.style.setProperty('--tx', tx + 'px');
+            p.style.setProperty('--rot', rot + 'deg');
+            
+            if (isGolden) {
+                p.classList.add('golden');
+            } else {
+                p.style.backgroundColor = color;
+            }
+            
+            p.innerHTML = `
+                <div class="ribbon-v"></div>
+                <div class="ribbon-h"></div>
+                <div class="bow"></div>
+            `;
+            
+            document.body.appendChild(p);
+            setTimeout(() => p.remove(), 3000);
+        }
+
+        // ===== ЛОГИКА САНТЫ =====
         function launchSanta() {
             santaContainer.classList.remove('flying');
             void santaContainer.offsetWidth; 
@@ -942,58 +1003,19 @@
         setInterval(launchSanta, 15000);
         setTimeout(launchSanta, 2000);
 
-        // Клик по Санте - выпадение подарков
         santaContainer.addEventListener('click', (e) => {
             const rect = santaContainer.getBoundingClientRect();
-            // Подарки падают примерно из района саней (левая часть контейнера)
             const spawnX = rect.left + 50; 
             const spawnY = rect.top + 80;
-
-            const colors = ['#ff3333', '#33ff33', '#3333ff', '#ffcc00', '#ff00ff', '#00ffff', '#ffffff'];
-            // Рандом от 1 до 4 подарков
             const count = 1 + Math.floor(Math.random() * 4); 
 
             for (let i = 0; i < count; i++) {
                 setTimeout(() => {
-                    const p = document.createElement('div');
-                    p.className = 'falling-present';
-                    
-                    // 10% шанс, что подарок будет золотым
-                    const isGolden = Math.random() < 0.10;
-                    
-                    // ЗОЛОТОЙ ПОДАРОК ТЕПЕРЬ ОГРОМНЫЙ (80-120px)
-                    const size = isGolden ? 80 + Math.random() * 40 : 15 + Math.random() * 15; 
-                    const color = colors[Math.floor(Math.random() * colors.length)];
-                    
-                    // Разброс при выпадении
                     const startX = spawnX + (Math.random() - 0.5) * 40; 
                     const startY = spawnY + (Math.random() - 0.5) * 20;
-                    const tx = (Math.random() - 0.5) * 150; // Разлет в стороны
-                    const rot = (Math.random() - 0.5) * 360;
-                    
-                    p.style.left = startX + 'px';
-                    p.style.top = startY + 'px';
-                    p.style.width = size + 'px';
-                    p.style.height = size + 'px';
-                    p.style.setProperty('--tx', tx + 'px');
-                    p.style.setProperty('--rot', rot + 'deg');
-                    
-                    if (isGolden) {
-                        p.classList.add('golden');
-                    } else {
-                        p.style.backgroundColor = color;
-                    }
-                    
-                    p.innerHTML = `
-                        <div class="ribbon-v"></div>
-                        <div class="ribbon-h"></div>
-                        <div class="bow"></div>
-                    `;
-                    
-                    document.body.appendChild(p);
-                    
-                    setTimeout(() => p.remove(), 3000);
-                }, i * 100); // Небольшая задержка между выпадением
+                    // Шанс золотого подарка от Санты уменьшен до 2% (0.02)
+                    createGift(startX, startY, 0.02);
+                }, i * 100);
             }
         });
 
@@ -1005,7 +1027,7 @@
 ╚═╝░░╚══╝╚═╝╚═╝░░╚═╝╚══════╝╚═╝░░╚═╝░░░░░░╚══════╝╚═╝░░╚═╝╚══════╝`;
 
         const commands = {
-            'help': '- about: О проекте\n- status: Состояние системы\n- clear: Очистить экран\n- links: Показать ресурсы\n- exit: Закрыть консоль',
+            'help': '- about: О проекте\n- status: Состояние системы\n- clear: Очистить экран\n- links: Показать ресурсы\n- clicker: Открыть мини-игру\n- exit: Закрыть консоль',
             'about': 'Nixer_Exe Forum — цифровой архив. Работает на базе Arch Linux (симуляция).',
             'status': 'OS: Arch Linux x86_64\nKernel: 6.7.1-arch1-1\nUptime: ****\nStatus: Online',
             'links': 'Перенаправляю к ресурсам...',
@@ -1120,6 +1142,21 @@
                 } else if (cmd === 'snow') {
                     snowEnabled = !snowEnabled;
                     await typeText(snowEnabled ? 'Снег включён ❄' : 'Снег выключен.');
+                } else if (cmd === 'clicker') {
+                    await typeText('Запуск кликера... Ищем подарки! (Шанс 15%)');
+                    const clickerDiv = document.createElement('div');
+                    clickerDiv.style.marginTop = '10px';
+                    clickerDiv.innerHTML = `<button class="clicker-btn" id="cli-btn">🎁 Нажми на меня</button>`;
+                    termBody.appendChild(clickerDiv);
+                    termBody.scrollTop = termBody.scrollHeight;
+
+                    document.getElementById('cli-btn').addEventListener('click', function(e) {
+                        if (Math.random() < 0.15) { 
+                            const rect = this.getBoundingClientRect();
+                            createGift(rect.left + rect.width / 2, rect.top + rect.height / 2, 0.05);
+                            typeText('✨ Ура! Выпал подарок!');
+                        }
+                    });
                 } else if (cmd === 'exit') {
                     await typeText(commands['exit']);
                     setTimeout(toggleTerminal, 1000);
