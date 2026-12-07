@@ -965,6 +965,8 @@
         const santaContainer = document.getElementById('santa-flyby');
 
         let pendingSecretConfirm = false;
+        let inGame = false;
+        let gameStep = 0;
 
         // ===== УНИВЕРСАЛЬНАЯ ФУНКЦИЯ СОЗДАНИЯ ПОДАРКА =====
         function createGift(x, y, goldenChance = 0.02) {
@@ -1000,7 +1002,7 @@
             
             document.body.appendChild(p);
             setTimeout(() => p.remove(), 3000);
-            return isGolden; // Возвращаем true, если подарок золотой
+            return isGolden;
         }
 
         // ===== ЛОГИКА САНТЫ =====
@@ -1040,7 +1042,7 @@
 ╚═╝░░╚══╝╚═╝╚═╝░░╚═╝╚══════╝╚═╝░░╚═╝░░░░░░╚══════╝╚═╝░░╚═╝╚══════╝`;
 
         const commands = {
-            'help': '- about: О проекте\n- status: Состояние системы\n- clear: Очистить экран\n- links: Показать ресурсы\n- clicker: Открыть мини-игру\n- exit: Закрыть консоль',
+            'help': '- about: О проекте\n- status: Состояние системы\n- clear: Очистить экран\n- links: Показать ресурсы\n- clicker: Открыть мини-игру\n- game: Текстовый квест\n- exit: Закрыть консоль',
             'about': 'Nixer_Exe Forum — цифровой архив. Работает на базе Arch Linux (симуляция).',
             'status': 'OS: Arch Linux x86_64\nKernel: 6.7.1-arch1-1\nUptime: ****\nStatus: Online',
             'links': 'Перенаправляю к ресурсам...',
@@ -1102,10 +1104,90 @@
             }
         }
 
+        // ===== ИГРОВАЯ ЛОГИКА =====
+        async function startGame() {
+            inGame = true;
+            gameStep = 1;
+            termBody.innerHTML = '';
+            await typeText('=== NIXER: ЦИФРОВОЙ АРХИВ ===', 10);
+            await typeText('Вы очнулись в тёмном коридоре сервера. Налево — мигает синий экран Windows 95.\nНаправо — слышен гул вентиляторов Arch Linux.', 15);
+            await typeText('Введите <span style="color:#33ff33">left</span> (налево) или <span style="color:#33ff33">right</span> (направо), либо <span style="color:#ff3333">quit</span> для выхода.', 15);
+        }
+
+        async function handleGameInput(cmd) {
+            if (cmd === 'quit' || cmd === 'exit') {
+                inGame = false;
+                termBody.innerHTML = '';
+                await typeText('Вы вышли из игры. Возврат в консоль.');
+                typeText(archLogo, 2, true);
+                return;
+            }
+
+            if (gameStep === 1) {
+                if (cmd === 'left') {
+                    gameStep = 2;
+                    await typeText('Вы идёте к синему экрану. Внезапно появляется ошибка: "Fatal exception 0E".\nЧто будете делать? Введите <span style="color:#33ff33">format</span> (форматировать) или <span style="color:#33ff33">run</span> (бежать).', 15);
+                } else if (cmd === 'right') {
+                    gameStep = 3;
+                    await typeText('Вы заходите в комнату с серверами. На столе лежит золотой подарок, но он заблокирован паролем.\nПодсказка: пароль — это название вашей ОС. Введите пароль:', 15);
+                } else {
+                    await typeText('Неизвестная команда. Попробуйте "left" или "right".', 15);
+                }
+            } else if (gameStep === 2) {
+                if (cmd === 'format') {
+                    gameStep = 4;
+                    await typeText('Вы отформатировали диск. Появился секретный проход! Введите <span style="color:#33ff33">enter</span> чтобы войти.', 15);
+                } else if (cmd === 'run') {
+                    inGame = false;
+                    await typeText('Вы споткнулись и упали в бездну. <span style="color:#ff3333">GAME OVER</span>. Введите "game" чтобы начать заново.', 15);
+                } else {
+                    await typeText('Введите "format" или "run".', 15);
+                }
+            } else if (gameStep === 3) {
+                if (cmd === 'arch' || cmd === 'linux' || cmd === 'archlinux') {
+                    gameStep = 4;
+                    await typeText('Пароль верный! Замок щелкнул. Введите <span style="color:#33ff33">open</span> чтобы открыть подарок.', 15);
+                } else {
+                    await typeText('Неверный пароль. Попробуйте ещё раз (или введите "quit").', 15);
+                }
+            } else if (gameStep === 4) {
+                if (cmd === 'enter' || cmd === 'open') {
+                    inGame = false;
+                    termBody.innerHTML = '';
+                    await typeText('🎉 <span style="color:#ffd700; font-weight:bold;">ВЫ НАШЛИ ЗОЛОТОЙ ПОДАРОК!</span>', 20);
+                    
+                    // Вызываем дождь из подарков
+                    for(let i=0; i<10; i++) {
+                        setTimeout(() => {
+                            createGift(window.innerWidth/2 + (Math.random()-0.5)*300, -50, 0.5);
+                        }, i * 100);
+                    }
+                    
+                    setTimeout(() => {
+                        typeText(archLogo, 2, true);
+                    }, 1500);
+                } else {
+                    await typeText('Введите "enter" или "open" чтобы забрать приз.', 15);
+                }
+            }
+        }
+
+        // ===== ВВОД В КОНСОЛЬ =====
         termInput.addEventListener('keydown', async (e) => {
             if (e.key === 'Enter') {
                 const cmd = termInput.value.toLowerCase().trim();
                 termInput.value = '';
+
+                // Если мы в игре - передаем управление ей
+                if (inGame) {
+                    const inputLine = document.createElement('div');
+                    inputLine.className = 'term-line';
+                    inputLine.innerHTML = `<span style="color: #33ff33; font-weight: bold;">[Игра] ></span> ${cmd}`;
+                    termBody.appendChild(inputLine);
+                    await handleGameInput(cmd);
+                    termBody.scrollTop = termBody.scrollHeight;
+                    return;
+                }
 
                 const inputLine = document.createElement('div');
                 inputLine.className = 'term-line';
@@ -1155,6 +1237,8 @@
                 } else if (cmd === 'snow') {
                     snowEnabled = !snowEnabled;
                     await typeText(snowEnabled ? 'Снег включён ❄' : 'Снег выключен.');
+                } else if (cmd === 'game') {
+                    await startGame();
                 } else if (cmd === 'clicker') {
                     await typeText('Запуск кликера... Ищем подарки! (Шанс 15%)');
                     
@@ -1189,7 +1273,6 @@
                             statGifts.innerText = gifts;
 
                             const rect = this.getBoundingClientRect();
-                            // Вызываем создание подарка, проверяем, золотой ли он
                             const isGold = createGift(rect.left + rect.width / 2, rect.top + rect.height / 2, 0.05);
                             
                             if (isGold) {
@@ -1215,6 +1298,7 @@
             const isHidden = term.style.display === 'none' || term.style.display === '';
             term.style.display = isHidden ? 'block' : 'none';
             pendingSecretConfirm = false;
+            inGame = false; // Сбрасываем игру при закрытии консоли
             if(isHidden) {
                 termBody.innerHTML = '';
                 typeText(archLogo, 2, true);
