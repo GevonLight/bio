@@ -50,7 +50,7 @@
             top: 0;
             left: 0;
             z-index: -1;
-            opacity: 0.3;
+            opacity: 0.4; /* Чуть ярче для звезд */
         }
 
         /* ===== САНТА НА ОЛЕНЯХ ===== */
@@ -61,9 +61,10 @@
             width: 350px;
             height: 150px;
             z-index: 100;
-            pointer-events: none;
             opacity: 0;
             visibility: hidden;
+            cursor: pointer;
+            pointer-events: auto;
         }
 
         .santa-container.flying {
@@ -81,12 +82,53 @@
             width: 100%;
             height: 100%;
             animation: float 1.5s ease-in-out infinite;
-            filter: drop-shadow(0 0 15px rgba(255, 255, 255, 0.4));
+            filter: drop-shadow(0 0 15px rgba(255, 255, 255, 0.6));
+            transition: transform 0.2s;
+        }
+
+        .santa-svg:hover {
+            transform: scale(1.05);
+            filter: drop-shadow(0 0 25px rgba(255, 255, 255, 0.9));
         }
 
         @keyframes float {
             0%, 100% { transform: translateY(0px); }
             50% { transform: translateY(-15px); }
+        }
+
+        /* ===== ПАДАЮЩИЕ ПОДАРКИ ===== */
+        .falling-present {
+            position: fixed;
+            border-radius: 3px;
+            box-shadow: inset -3px -3px 6px rgba(0,0,0,0.5), inset 3px 3px 6px rgba(255,255,255,0.6);
+            z-index: 9999;
+            pointer-events: none;
+            animation: fallDown 2.5s ease-in forwards;
+            transform-origin: center;
+        }
+
+        .ribbon-v {
+            position: absolute; left: 50%; top: 0; bottom: 0; width: 20%; transform: translateX(-50%);
+            background: linear-gradient(to right, #b8860b, #ffd700, #b8860b); 
+            border-radius: 2px; z-index: 2;
+        }
+        
+        .ribbon-h {
+            position: absolute; top: 50%; left: 0; right: 0; height: 20%; transform: translateY(-50%);
+            background: linear-gradient(to bottom, #b8860b, #ffd700, #b8860b); 
+            border-radius: 2px; z-index: 2;
+        }
+        
+        .bow {
+            position: absolute; top: -6px; left: 50%; transform: translateX(-50%);
+            width: 14px; height: 14px; background: radial-gradient(circle at 30% 30%, #ffd700, #b8860b); 
+            border-radius: 50%; box-shadow: 0 0 8px #ffd700; z-index: 3;
+        }
+
+        @keyframes fallDown {
+            0% { transform: translateY(0) translateX(0) rotate(0deg); opacity: 1; }
+            70% { opacity: 1; }
+            100% { transform: translateY(80vh) translateX(var(--tx)) rotate(var(--rot)); opacity: 0; }
         }
 
         /* ===== ИСПРАВЛЕННАЯ ГИРЛЯНДА ===== */
@@ -105,7 +147,7 @@
             top: 0;
             left: -5%;
             width: 110%;
-            height: 60px; /* Глубина провисания провода */
+            height: 60px;
             border-bottom: 3px solid #1a1a1a;
             border-radius: 0 0 50% 50% / 0 0 100% 100%;
             box-shadow: 0 4px 8px rgba(0,0,0,0.6);
@@ -126,7 +168,7 @@
             display: flex;
             justify-content: space-around;
             position: absolute;
-            top: 0; /* Начинаем с самого верха */
+            top: 0;
             left: 0;
             width: 100%;
             padding: 0 2%;
@@ -138,13 +180,11 @@
             background: radial-gradient(circle at 35% 25%, #fff 0%, var(--clr) 40%, rgba(0,0,0,0.8) 100%);
             border-radius: 50% 50% 40% 40% / 60% 60% 40% 40%;
             position: relative;
-            /* Убрали анимацию масштабирования, теперь только мигание */
             animation: twinkle 2s ease-in-out infinite alternate;
             animation-delay: var(--d);
             z-index: 2;
         }
 
-        /* Металлический цоколь */
         .bulb::before {
             content: '';
             position: absolute;
@@ -158,7 +198,6 @@
             z-index: 3;
         }
 
-        /* Стеклянный блик (глянец) */
         .bulb::after {
             content: '';
             position: absolute;
@@ -172,7 +211,6 @@
             filter: blur(0.5px);
         }
 
-        /* Крепление (клипса) к проводу */
         .bulb .clip {
             position: absolute;
             top: -14px;
@@ -184,7 +222,6 @@
             z-index: 1;
         }
 
-        /* Точное выравнивание по дуге провода (низ провода = 60px) */
         .bulb:nth-child(1) { margin-top: 14px; }
         .bulb:nth-child(2) { margin-top: 24px; }
         .bulb:nth-child(3) { margin-top: 33px; }
@@ -206,15 +243,14 @@
         .bulb:nth-child(19) { margin-top: 24px; }
         .bulb:nth-child(20) { margin-top: 14px; }
 
-        /* Анимация чистого мигания (без роста) */
         @keyframes twinkle {
             0% { 
                 filter: drop-shadow(0 0 2px var(--clr)); 
-                opacity: 0.4; /* Тускнеет */
+                opacity: 0.4;
             }
             100% { 
                 filter: drop-shadow(0 0 12px var(--clr)) drop-shadow(0 0 24px var(--clr)); 
-                opacity: 1; /* Ярко вспыхивает */
+                opacity: 1;
             }
         }
 
@@ -240,14 +276,19 @@
         h1 {
             font-size: 4rem;
             font-weight: bold;
-            color: #000080; 
-            text-shadow: 2px 2px var(--border-light);
+            /* Праздничный градиент */
+            background: linear-gradient(to bottom, #ffd700, #ff8c00, #ff0000);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            /* Неоновое свечение */
+            filter: drop-shadow(0 0 5px rgba(255, 215, 0, 0.8)) drop-shadow(0 0 15px rgba(255, 140, 0, 0.5));
             margin-bottom: 0.5rem;
+            font-family: "Times New Roman", serif;
         }
 
         .subtitle {
             font-size: 1.2rem;
-            color: #000;
+            color: #000080;
             margin-bottom: 2rem;
             font-weight: bold;
             font-style: italic;
@@ -420,6 +461,11 @@
             font-family: "MS Sans Serif", Arial, sans-serif;
             font-size: 0.9rem;
             margin: 5px;
+            transition: box-shadow 0.2s;
+        }
+
+        .btn:hover {
+            box-shadow: 0 0 10px rgba(255, 0, 0, 0.5), 0 0 20px rgba(255, 215, 0, 0.5);
         }
 
         .btn:active {
@@ -758,7 +804,7 @@
         </svg>
     </div>
 
-    <!-- ИСПРАВЛЕННАЯ ГИРЛЯНДА -->
+    <!-- ГИРЛЯНДА -->
     <div class="garland">
         <div class="garland-wire"></div>
         <div class="garland-bulbs">
@@ -863,6 +909,7 @@
 
         let pendingSecretConfirm = false;
 
+        // ===== ЛОГИКА САНТЫ И ПОДАРКОВ =====
         function launchSanta() {
             santaContainer.classList.remove('flying');
             void santaContainer.offsetWidth; 
@@ -875,6 +922,50 @@
 
         setInterval(launchSanta, 15000);
         setTimeout(launchSanta, 2000);
+
+        // Клик по Санте - выпадение подарков
+        santaContainer.addEventListener('click', (e) => {
+            const rect = santaContainer.getBoundingClientRect();
+            // Подарки падают примерно из района саней (левая часть контейнера)
+            const spawnX = rect.left + 50; 
+            const spawnY = rect.top + 80;
+
+            const colors = ['#ff3333', '#33ff33', '#3333ff', '#ffcc00', '#ff00ff', '#00ffff', '#ffffff'];
+            const count = 15 + Math.floor(Math.random() * 10); // 15-25 подарков
+
+            for (let i = 0; i < count; i++) {
+                setTimeout(() => {
+                    const p = document.createElement('div');
+                    p.className = 'falling-present';
+                    
+                    const color = colors[Math.floor(Math.random() * colors.length)];
+                    const size = 15 + Math.random() * 15;
+                    // Разброс при выпадении
+                    const startX = spawnX + (Math.random() - 0.5) * 80; 
+                    const startY = spawnY + (Math.random() - 0.5) * 30;
+                    const tx = (Math.random() - 0.5) * 250; // Разлет в стороны
+                    const rot = (Math.random() - 0.5) * 720;
+                    
+                    p.style.left = startX + 'px';
+                    p.style.top = startY + 'px';
+                    p.style.width = size + 'px';
+                    p.style.height = size + 'px';
+                    p.style.backgroundColor = color;
+                    p.style.setProperty('--tx', tx + 'px');
+                    p.style.setProperty('--rot', rot + 'deg');
+                    
+                    p.innerHTML = `
+                        <div class="ribbon-v"></div>
+                        <div class="ribbon-h"></div>
+                        <div class="bow"></div>
+                    `;
+                    
+                    document.body.appendChild(p);
+                    
+                    setTimeout(() => p.remove(), 3000);
+                }, i * 50); // Задержка между выпадением
+            }
+        });
 
         const archLogo = `███╗░░██╗██╗██╗░░██╗███████╗██████╗░░░░░░░███████╗██╗░░██╗███████╗
 ████╗░██║██║╚██╗██╔╝██╔════╝██╔══██╗░░░░░░██╔════╝╚██╗██╔╝██╔════╝
@@ -1172,10 +1263,11 @@
             }, 6500);
         }
 
-        // --- СНЕЖИНКИ НА ФОНЕ (с реакцией на взрыв) ---
+        // --- ФОН (СНЕЖИНКИ И ЗВЕЗДЫ) ---
         const canvas = document.getElementById('canvas-bg');
         const ctx = canvas.getContext('2d');
         let snowflakes = [];
+        let stars = [];
         let snowEnabled = true;
 
         function initCanvas() {
@@ -1185,6 +1277,7 @@
         window.addEventListener('resize', () => {
             initCanvas();
             createSnowflakes();
+            createStars();
         });
         initCanvas();
 
@@ -1257,6 +1350,31 @@
             }
         }
 
+        class Star {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 1.5 + 0.5;
+                this.opacity = Math.random();
+                this.speed = Math.random() * 0.02 + 0.005;
+                this.dir = Math.random() > 0.5 ? 1 : -1;
+            }
+            draw() {
+                ctx.fillStyle = `rgba(255, 215, 0, ${this.opacity})`;
+                ctx.beginPath();
+                // Рисуем крестик (звезду)
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillRect(this.x - this.size * 2, this.y - 0.5, this.size * 4, 1);
+                ctx.fillRect(this.x - 0.5, this.y - this.size * 2, 1, this.size * 4);
+            }
+            update() {
+                this.opacity += this.speed * this.dir;
+                if (this.opacity > 1) this.dir = -1;
+                if (this.opacity < 0.1) this.dir = 1;
+            }
+        }
+
         function createSnowflakes() {
             snowflakes = [];
             const count = Math.floor((canvas.width * canvas.height) / 8000);
@@ -1264,7 +1382,17 @@
                 snowflakes.push(new Snowflake());
             }
         }
+
+        function createStars() {
+            stars = [];
+            const count = Math.floor((canvas.width * canvas.height) / 15000);
+            for (let i = 0; i < count; i++) {
+                stars.push(new Star());
+            }
+        }
+        
         createSnowflakes();
+        createStars();
 
         function animate() {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -1273,6 +1401,9 @@
                 requestAnimationFrame(animate);
                 return;
             }
+
+            // Рисуем звезды
+            stars.forEach(s => { s.update(); s.draw(); });
 
             if (explosionForce) {
                 const elapsed = performance.now() - explosionForce.startTime;
