@@ -27,12 +27,25 @@
         }
 
         body {
-            background-color: var(--bg);
+            /* НОВОГОДНИЙ ФОН */
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
             color: var(--text);
             overflow-x: hidden;
             min-height: 100vh;
-            background-image: url('https://www.transparenttextures.com/patterns/carbon-fibre.png');
             padding-top: 80px;
+        }
+
+        /* ПРАЗДНИЧНОЕ СВЕЧЕНИЕ НА ФОНЕ */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: 
+                radial-gradient(circle at 20% 30%, rgba(255, 0, 100, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 80% 70%, rgba(0, 255, 255, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 50% 50%, rgba(255, 215, 0, 0.1) 0%, transparent 50%);
+            z-index: -1;
+            pointer-events: none;
         }
 
         .outset {
@@ -50,7 +63,7 @@
             top: 0;
             left: 0;
             z-index: -1;
-            opacity: 0.4;
+            opacity: 1; /* Увеличена прозрачность для тёмного фона */
         }
 
         /* ===== САНТА НА ОЛЕНЯХ ===== */
@@ -82,13 +95,13 @@
             width: 100%;
             height: 100%;
             animation: float 1.5s ease-in-out infinite;
-            filter: drop-shadow(0 0 15px rgba(255, 255, 255, 0.6));
+            filter: drop-shadow(0 0 15px rgba(255, 255, 255, 0.8));
             transition: transform 0.2s;
         }
 
         .santa-svg:hover {
             transform: scale(1.05);
-            filter: drop-shadow(0 0 25px rgba(255, 255, 255, 0.9));
+            filter: drop-shadow(0 0 25px rgba(255, 255, 255, 1));
         }
 
         @keyframes float {
@@ -209,7 +222,7 @@
             height: 60px;
             border-bottom: 3px solid #1a1a1a;
             border-radius: 0 0 50% 50% / 0 0 100% 100%;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.6);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.8);
         }
 
         .garland-wire::after {
@@ -338,18 +351,18 @@
             background: linear-gradient(to bottom, #ffd700, #ff8c00, #ff0000);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            filter: drop-shadow(0 0 5px rgba(255, 215, 0, 0.8)) drop-shadow(0 0 15px rgba(255, 140, 0, 0.5));
+            filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.8)) drop-shadow(0 0 25px rgba(255, 140, 0, 0.5));
             margin-bottom: 0.5rem;
             font-family: "Times New Roman", serif;
         }
 
         .subtitle {
             font-size: 1.2rem;
-            color: #000080;
+            color: #fff;
             margin-bottom: 2rem;
             font-weight: bold;
             font-style: italic;
-            text-shadow: 1px 1px var(--border-light);
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5), 1px 1px 2px #000;
         }
 
         /* --- ARCH TERMINAL STYLE --- */
@@ -360,7 +373,7 @@
             background: var(--arch-bg);
             display: none; 
             border: 1px solid #444;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8), 0 0 20px rgba(23, 147, 209, 0.3); /* Добавлено свечение */
             position: relative;
         }
 
@@ -443,7 +456,7 @@
             background-size: 128px 24px;
             background-repeat: repeat-x;
             background-position: 0 bottom;
-            filter: drop-shadow(0 3px 5px rgba(0,0,0,0.35));
+            filter: drop-shadow(0 3px 5px rgba(0,0,0,0.5));
             pointer-events: none;
             z-index: 10;
         }
@@ -460,7 +473,7 @@
             max-width: 850px;
             width: 100%;
             border: 1px solid #444;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8), 0 0 20px rgba(23, 147, 209, 0.3); /* Добавлено свечение */
             position: relative;
         }
 
@@ -522,7 +535,7 @@
         }
 
         .btn:hover {
-            box-shadow: 0 0 10px rgba(255, 0, 0, 0.5), 0 0 20px rgba(255, 215, 0, 0.5);
+            box-shadow: 0 0 15px rgba(255, 0, 0, 0.6), 0 0 25px rgba(255, 215, 0, 0.6);
         }
 
         .btn:active {
@@ -544,6 +557,7 @@
             gap: 15px;
             z-index: 1000;
             font-family: "MS Sans Serif", Arial, sans-serif;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
         }
 
         .player-info { display: flex; flex-direction: column; min-width: 150px; }
@@ -1178,7 +1192,6 @@
                 const cmd = termInput.value.toLowerCase().trim();
                 termInput.value = '';
 
-                // Если мы в игре - передаем управление ей
                 if (inGame) {
                     const inputLine = document.createElement('div');
                     inputLine.className = 'term-line';
@@ -1298,7 +1311,7 @@
             const isHidden = term.style.display === 'none' || term.style.display === '';
             term.style.display = isHidden ? 'block' : 'none';
             pendingSecretConfirm = false;
-            inGame = false; // Сбрасываем игру при закрытии консоли
+            inGame = false; 
             if(isHidden) {
                 termBody.innerHTML = '';
                 typeText(archLogo, 2, true);
@@ -1455,7 +1468,7 @@
             }, 6500);
         }
 
-        // --- ФОН (СНЕЖИНКИ И ЗВЕЗДЫ) ---
+        // --- ФОН (СНЕЖИНКИ И ПРАЗДНИЧНЫЕ ЗВЕЗДЫ) ---
         const canvas = document.getElementById('canvas-bg');
         const ctx = canvas.getContext('2d');
         let snowflakes = [];
@@ -1486,7 +1499,7 @@
                 this.angle = Math.random() * Math.PI * 2;
                 this.spin = (Math.random() - 0.5) * 0.02;
                 this.sway = Math.random() * Math.PI * 2;
-                this.opacity = Math.random() * 0.5 + 0.3;
+                this.opacity = Math.random() * 0.7 + 0.3;
             }
             draw() {
                 ctx.save();
@@ -1550,9 +1563,18 @@
                 this.opacity = Math.random();
                 this.speed = Math.random() * 0.02 + 0.005;
                 this.dir = Math.random() > 0.5 ? 1 : -1;
+                // Праздничные цвета для звезд
+                const festiveColors = ['#ff3333', '#33ff33', '#3333ff', '#ffd700', '#ffffff'];
+                this.color = festiveColors[Math.floor(Math.random() * festiveColors.length)];
             }
             draw() {
-                ctx.fillStyle = `rgba(255, 215, 0, ${this.opacity})`;
+                // Парсим цвет в rgba для управления прозрачностью
+                let hex = this.color.replace('#', '');
+                let r = parseInt(hex.substring(0,2), 16);
+                let g = parseInt(hex.substring(2,4), 16);
+                let b = parseInt(hex.substring(4,6), 16);
+                
+                ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${this.opacity})`;
                 ctx.beginPath();
                 ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
                 ctx.fill();
@@ -1576,7 +1598,7 @@
 
         function createStars() {
             stars = [];
-            const count = Math.floor((canvas.width * canvas.height) / 15000);
+            const count = Math.floor((canvas.width * canvas.height) / 12000);
             for (let i = 0; i < count; i++) {
                 stars.push(new Star());
             }
