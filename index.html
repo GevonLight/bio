@@ -151,7 +151,7 @@
             box-shadow: 0 0 15px #fff, 0 0 30px #ffd700;
         }
 
-        /* ===== КНОПКА КЛИКЕРА ===== */
+        /* ===== КНОПКА И СТАТИСТИКА КЛИКЕРА ===== */
         .clicker-btn {
             background: #333;
             color: var(--arch-blue);
@@ -165,6 +165,8 @@
             transition: all 0.2s ease;
             border-radius: 4px;
             box-shadow: 0 0 10px rgba(23, 147, 209, 0.3);
+            display: block;
+            width: 100%;
         }
         
         .clicker-btn:hover {
@@ -175,6 +177,17 @@
         
         .clicker-btn:active {
             transform: scale(0.95);
+        }
+
+        .clicker-stats-box {
+            font-family: 'Courier New', Courier, monospace;
+            margin-top: 10px;
+            margin-bottom: 10px;
+            border: 1px dashed #555;
+            padding: 10px;
+            background: #111;
+            color: #d1d1d1;
+            border-radius: 4px;
         }
 
         /* ===== ИСПРАВЛЕННАЯ ГИРЛЯНДА ===== */
@@ -987,6 +1000,7 @@
             
             document.body.appendChild(p);
             setTimeout(() => p.remove(), 3000);
+            return isGolden; // Возвращаем true, если подарок золотой
         }
 
         // ===== ЛОГИКА САНТЫ =====
@@ -1013,7 +1027,6 @@
                 setTimeout(() => {
                     const startX = spawnX + (Math.random() - 0.5) * 40; 
                     const startY = spawnY + (Math.random() - 0.5) * 20;
-                    // Шанс золотого подарка от Санты уменьшен до 2% (0.02)
                     createGift(startX, startY, 0.02);
                 }, i * 100);
             }
@@ -1144,17 +1157,45 @@
                     await typeText(snowEnabled ? 'Снег включён ❄' : 'Снег выключен.');
                 } else if (cmd === 'clicker') {
                     await typeText('Запуск кликера... Ищем подарки! (Шанс 15%)');
+                    
                     const clickerDiv = document.createElement('div');
                     clickerDiv.style.marginTop = '10px';
-                    clickerDiv.innerHTML = `<button class="clicker-btn" id="cli-btn">🎁 Нажми на меня</button>`;
+                    clickerDiv.innerHTML = `
+                        <div class="clicker-stats-box">
+                            <div>Всего кликов: <span class="stat-clicks" style="color: #ffcc00; font-weight: bold;">0</span></div>
+                            <div>Выпало подарков: <span class="stat-gifts" style="color: #33ff33; font-weight: bold;">0</span></div>
+                            <div>Золотых подарков: <span class="stat-golden" style="color: #ffd700; font-weight: bold;">0</span></div>
+                        </div>
+                        <button class="clicker-btn">🎁 Нажми на меня</button>
+                    `;
                     termBody.appendChild(clickerDiv);
                     termBody.scrollTop = termBody.scrollHeight;
 
-                    document.getElementById('cli-btn').addEventListener('click', function(e) {
+                    const btn = clickerDiv.querySelector('.clicker-btn');
+                    const statClicks = clickerDiv.querySelector('.stat-clicks');
+                    const statGifts = clickerDiv.querySelector('.stat-gifts');
+                    const statGolden = clickerDiv.querySelector('.stat-golden');
+
+                    let clicks = 0;
+                    let gifts = 0;
+                    let golden = 0;
+
+                    btn.addEventListener('click', function(e) {
+                        clicks++;
+                        statClicks.innerText = clicks;
+
                         if (Math.random() < 0.15) { 
+                            gifts++;
+                            statGifts.innerText = gifts;
+
                             const rect = this.getBoundingClientRect();
-                            createGift(rect.left + rect.width / 2, rect.top + rect.height / 2, 0.05);
-                            typeText('✨ Ура! Выпал подарок!');
+                            // Вызываем создание подарка, проверяем, золотой ли он
+                            const isGold = createGift(rect.left + rect.width / 2, rect.top + rect.height / 2, 0.05);
+                            
+                            if (isGold) {
+                                golden++;
+                                statGolden.innerText = golden;
+                            }
                         }
                     });
                 } else if (cmd === 'exit') {
