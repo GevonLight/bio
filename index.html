@@ -50,7 +50,7 @@
             top: 0;
             left: 0;
             z-index: -1;
-            opacity: 0.4; /* Чуть ярче для звезд */
+            opacity: 0.4;
         }
 
         /* ===== САНТА НА ОЛЕНЯХ ===== */
@@ -129,6 +129,27 @@
             0% { transform: translateY(0) translateX(0) rotate(0deg); opacity: 1; }
             70% { opacity: 1; }
             100% { transform: translateY(80vh) translateX(var(--tx)) rotate(var(--rot)); opacity: 0; }
+        }
+
+        /* Золотой подарок (ОГРОМНЫЙ) */
+        .falling-present.golden {
+            background: radial-gradient(circle at 30% 30%, #fffde7, #ffd700, #b8860b);
+            box-shadow: inset -3px -3px 6px rgba(0,0,0,0.4), inset 3px 3px 10px rgba(255,255,255,0.9), 0 0 30px #ffd700, 0 0 60px #ffd700;
+            z-index: 10000;
+            border-radius: 6px;
+        }
+        .falling-present.golden .ribbon-v,
+        .falling-present.golden .ribbon-h {
+            background: linear-gradient(to right, #fff, #eee, #fff);
+            border-radius: 4px;
+        }
+        /* Увеличенный бант для огромного подарка */
+        .falling-present.golden .bow {
+            width: 36px; 
+            height: 36px; 
+            top: -15px;
+            background: radial-gradient(circle at 30% 30%, #fff, #ddd);
+            box-shadow: 0 0 15px #fff, 0 0 30px #ffd700;
         }
 
         /* ===== ИСПРАВЛЕННАЯ ГИРЛЯНДА ===== */
@@ -276,11 +297,9 @@
         h1 {
             font-size: 4rem;
             font-weight: bold;
-            /* Праздничный градиент */
             background: linear-gradient(to bottom, #ffd700, #ff8c00, #ff0000);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            /* Неоновое свечение */
             filter: drop-shadow(0 0 5px rgba(255, 215, 0, 0.8)) drop-shadow(0 0 15px rgba(255, 140, 0, 0.5));
             margin-bottom: 0.5rem;
             font-family: "Times New Roman", serif;
@@ -931,28 +950,39 @@
             const spawnY = rect.top + 80;
 
             const colors = ['#ff3333', '#33ff33', '#3333ff', '#ffcc00', '#ff00ff', '#00ffff', '#ffffff'];
-            const count = 15 + Math.floor(Math.random() * 10); // 15-25 подарков
+            // Рандом от 1 до 4 подарков
+            const count = 1 + Math.floor(Math.random() * 4); 
 
             for (let i = 0; i < count; i++) {
                 setTimeout(() => {
                     const p = document.createElement('div');
                     p.className = 'falling-present';
                     
+                    // 10% шанс, что подарок будет золотым
+                    const isGolden = Math.random() < 0.10;
+                    
+                    // ЗОЛОТОЙ ПОДАРОК ТЕПЕРЬ ОГРОМНЫЙ (80-120px)
+                    const size = isGolden ? 80 + Math.random() * 40 : 15 + Math.random() * 15; 
                     const color = colors[Math.floor(Math.random() * colors.length)];
-                    const size = 15 + Math.random() * 15;
+                    
                     // Разброс при выпадении
-                    const startX = spawnX + (Math.random() - 0.5) * 80; 
-                    const startY = spawnY + (Math.random() - 0.5) * 30;
-                    const tx = (Math.random() - 0.5) * 250; // Разлет в стороны
-                    const rot = (Math.random() - 0.5) * 720;
+                    const startX = spawnX + (Math.random() - 0.5) * 40; 
+                    const startY = spawnY + (Math.random() - 0.5) * 20;
+                    const tx = (Math.random() - 0.5) * 150; // Разлет в стороны
+                    const rot = (Math.random() - 0.5) * 360;
                     
                     p.style.left = startX + 'px';
                     p.style.top = startY + 'px';
                     p.style.width = size + 'px';
                     p.style.height = size + 'px';
-                    p.style.backgroundColor = color;
                     p.style.setProperty('--tx', tx + 'px');
                     p.style.setProperty('--rot', rot + 'deg');
+                    
+                    if (isGolden) {
+                        p.classList.add('golden');
+                    } else {
+                        p.style.backgroundColor = color;
+                    }
                     
                     p.innerHTML = `
                         <div class="ribbon-v"></div>
@@ -963,7 +993,7 @@
                     document.body.appendChild(p);
                     
                     setTimeout(() => p.remove(), 3000);
-                }, i * 50); // Задержка между выпадением
+                }, i * 100); // Небольшая задержка между выпадением
             }
         });
 
@@ -1362,7 +1392,6 @@
             draw() {
                 ctx.fillStyle = `rgba(255, 215, 0, ${this.opacity})`;
                 ctx.beginPath();
-                // Рисуем крестик (звезду)
                 ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
                 ctx.fill();
                 ctx.fillRect(this.x - this.size * 2, this.y - 0.5, this.size * 4, 1);
@@ -1402,7 +1431,6 @@
                 return;
             }
 
-            // Рисуем звезды
             stars.forEach(s => { s.update(); s.draw(); });
 
             if (explosionForce) {
