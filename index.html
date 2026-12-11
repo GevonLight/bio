@@ -280,11 +280,11 @@
             padding: 6px;
             display: flex;
             flex-direction: column;
-            justify-content: space-between; /* Прижимает нижнюю строку к низу */
+            justify-content: space-between;
             color: #00ff00;
             font-family: 'Courier New', Courier, monospace;
             text-shadow: 0 0 5px rgba(0, 255, 0, 0.5);
-            height: 52px; /* Чуть увеличили высоту для комфорта */
+            height: 52px;
             overflow: hidden;
         }
         .lcd-track { 
@@ -295,8 +295,6 @@
             text-overflow: ellipsis; 
             width: 100%;
         }
-        
-        /* Обертка для артиста и таймера */
         .lcd-bottom-row {
             display: flex;
             justify-content: space-between;
@@ -304,24 +302,21 @@
             width: 100%;
             overflow: hidden;
         }
-        
         .lcd-artist { 
             font-size: 0.7rem; 
             color: #00aa00; 
             white-space: nowrap; 
             overflow: hidden; 
             text-overflow: ellipsis; 
-            flex: 1; /* Занимает все свободное место */
-            margin-right: 8px; /* Отступ от таймера */
+            flex: 1;
+            margin-right: 8px;
         }
-        
         .lcd-time { 
             font-size: 0.65rem; 
             color: #008800; 
             white-space: nowrap;
-            flex-shrink: 0; /* Запрещает таймеру сжиматься */
+            flex-shrink: 0;
         }
-        
         .player-controls { display: flex; justify-content: space-between; align-items: center; gap: 5px; }
         .control-btn {
             background: var(--panel-bg); border: 2px solid;
@@ -513,7 +508,6 @@
             <button class="control-btn" style="width: 20px; height: 20px; font-size: 0.7rem; padding: 0;" onclick="togglePlaylist()">≡</button>
         </div>
         
-        <!-- ИЗМЕНЕННЫЙ ЖК-ЭКРАН -->
         <div class="player-display inset">
             <div class="lcd-track" id="track-name">Загрузка...</div>
             <div class="lcd-bottom-row">
@@ -587,6 +581,10 @@
     <script>
         // === ЛОГИКА ПЛЕЕРА ===
         const playlist = [
+            // ПЕРВАЯ ПЕСНЯ (ТОЛПЫ)
+            { file: "./madk1d - Толпы.mp3", name: "Толпы", artist: "madk1d" },
+            
+            // ОСТАЛЬНЫЕ ПЕСНИ
             { file: "./КРИСТА - Девочка с дайвинчика.mp3", name: "Девочка с дайвинчика", artist: "КРИСТА" },
             { file: "./Единица - Психокид.mp3", name: "Психокид", artist: "Единица" },
             { file: "./Красная Плесень - У ресторана в Ленинграде.mp3", name: "У ресторана...", artist: "Красная Плесень" },
@@ -608,7 +606,6 @@
             { file: "./DESSY, TOY BLOOD - Простота.mp3", name: "Простота", artist: "DESSY, TOY BLOOD" },
             { file: "./HOLDME - На Марке!.mp3", name: "На Марке!", artist: "HOLDME" },
             { file: "./Locked23 - Наивен и глуп.mp3", name: "Наивен и глуп", artist: "Locked23" },
-            { file: "./madk1d - Толпы.mp3", name: "Толпы", artist: "madk1d" },
             { file: "./QZERX - 5 ТАБЛЕТОК.mp3", name: "5 ТАБЛЕТОК", artist: "QZERX" },
             { file: "./tkzwgod - Смех на облаках.mp3", name: "Смех на облаках", artist: "tkzwgod" },
             { file: "./Yaprada - Американо.mp3", name: "Американо", artist: "Yaprada" },
