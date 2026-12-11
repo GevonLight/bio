@@ -581,10 +581,7 @@
     <script>
         // === ЛОГИКА ПЛЕЕРА ===
         const playlist = [
-            // ПЕРВАЯ ПЕСНЯ (ТОЛПЫ)
             { file: "./madk1d - Толпы.mp3", name: "Толпы", artist: "madk1d" },
-            
-            // ОСТАЛЬНЫЕ ПЕСНИ
             { file: "./КРИСТА - Девочка с дайвинчика.mp3", name: "Девочка с дайвинчика", artist: "КРИСТА" },
             { file: "./Единица - Психокид.mp3", name: "Психокид", artist: "Единица" },
             { file: "./Красная Плесень - У ресторана в Ленинграде.mp3", name: "У ресторана...", artist: "Красная Плесень" },
@@ -687,7 +684,6 @@
 
         function loadTrack(index) {
             const track = playlist[index];
-            // Кодируем URI, чтобы GitHub корректно отдавал файлы с русскими буквами и пробелами
             music.src = encodeURI(track.file); 
             trackNameDisplay.innerText = track.name;
             trackArtistDisplay.innerText = track.artist;
@@ -758,7 +754,31 @@
         initPlaylistUI();
         loadTrack(currentTrackIndex);
 
-        // === УМНАЯ ГИРЛЯНДА (ТОЧНОЕ ПОЗИЦИОНИРОВАНИЕ) ===
+        // === АВТОЗАПУСК ЧЕРЕЗ 1 СЕКУНДУ ===
+        setTimeout(() => {
+            music.play().then(() => {
+                // Если браузер разрешил
+                playPauseBtn.innerText = '⏸';
+            }).catch(error => {
+                // Если браузер запретил (Требуется клик)
+                console.log("Автоплей заблокирован. Включим при первом клике.");
+                
+                const playOnInteraction = () => {
+                    music.play().then(() => {
+                        playPauseBtn.innerText = '⏸';
+                        // Отписываемся от событий, чтобы не срабатывало каждый раз
+                        document.removeEventListener('click', playOnInteraction);
+                        document.removeEventListener('touchstart', playOnInteraction);
+                    }).catch(e => console.log(e));
+                };
+
+                // Вешаем слушатель на весь документ
+                document.addEventListener('click', playOnInteraction);
+                document.addEventListener('touchstart', playOnInteraction);
+            });
+        }, 1000);
+
+        // === УМНАЯ ГИРЛЯНДА ===
         function updateGarland() {
             const wire = document.querySelector('.garland-wire');
             if (!wire) return;
@@ -767,7 +787,7 @@
             
             bulbs.forEach((bulb, index) => {
                 const t = (index + 0.5) / 20; 
-                const y = 4 * h * t * (1 - t); // Формула параболы
+                const y = 4 * h * t * (1 - t); 
                 
                 const clip = bulb.querySelector('.clip');
                 const clipTop = parseFloat(getComputedStyle(clip).top) || -14;
@@ -784,7 +804,7 @@
         window.addEventListener('resize', () => requestAnimationFrame(updateGarland));
         window.addEventListener('orientationchange', () => setTimeout(updateGarland, 150));
 
-        // ============ ОСТАЛЬНОЙ КОД (ЭФФЕКТЫ, САНТА, КОНСОЛЬ, СНЕГ) ============
+        // ============ ОСТАЛЬНОЙ КОД ============
         const termInput = document.getElementById('term-input');
         const termBody = document.getElementById('term-body');
         const santaContainer = document.getElementById('santa-flyby');
